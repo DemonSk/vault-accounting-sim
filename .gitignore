@@ -6,3 +6,10 @@ coverage.json
 .env
 .DS_Store
 *.log
+
+dist
+typechain-types
+
+foundry/out
+foundry/cache
+foundry/lib
