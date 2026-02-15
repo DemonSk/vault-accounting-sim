@@ -11,7 +11,7 @@ describe("Vault accounting", function () {
     const token = await Token.deploy("mUSD", "mUSD", 6);
 
     const Accountant = await ethers.getContractFactory("RateAccountant");
-    const accountant = await Accountant.deploy(owner.address);
+    const accountant = await Accountant.deploy(owner.address, owner.address);
 
     const Vault = await ethers.getContractFactory("Vault");
     const vault = await Vault.deploy(token.target, accountant.target);
@@ -70,21 +70,21 @@ describe("Vault accounting", function () {
     expect(sharesAfter).to.be.lt(sharesBefore);
   });
 
-  it("redeem converts shares to assets deterministically", async () => {
+  it("redeem converts shares to assets deterministically (net of fees)", async () => {
     const { owner, alice, token, vault, accountant } = await deploy();
 
     await token.mint(alice.address, 2_000_000);
     await token.connect(alice).approve(vault.target, 2_000_000);
     await vault.connect(alice).deposit(2_000_000);
 
-    await ethers.provider.send("evm_increaseTime", [20 * 60 * 60]);
+    await accountant.connect(owner).setFees(0, 0);
     await accountant.connect(owner).updateRate(1_500_000);
 
     const assets = await vault.previewRedeem(1_000_000);
     expect(assets).to.equal(1_500_000);
   });
 
-  it("invariant: total assets >= sum of redeemable assets", async () => {
+  it("invariant: total assets >= sum of redeemable assets (with fees)", async () => {
     const { owner, alice, bob, token, vault, accountant } = await deploy();
 
     await token.mint(alice.address, 5_000_000);
@@ -96,6 +96,7 @@ describe("Vault accounting", function () {
     await vault.connect(alice).deposit(2_000_000);
     await vault.connect(bob).deposit(3_000_000);
 
+    await accountant.connect(owner).setFees(100, 200); // 1% + 2%
     await accountant.connect(owner).updateRate(1_250_000);
 
     // simulate yield inflow: vault assets grow with rate
@@ -137,5 +138,16 @@ describe("Vault accounting", function () {
     await expect(accountant.connect(owner).updateRate(900_000)).to.be.revertedWith("NO_DECREASE");
 
     await expect(accountant.connect(owner).updateRate(2_000_000)).to.be.revertedWith("TOO_FAST");
+  });
+
+  it("applies fees on rate increase", async () => {
+    const { owner, accountant } = await deploy();
+
+    await accountant.connect(owner).setFees(500, 500); // 10% total
+    await accountant.connect(owner).updateRate(1_200_000);
+
+    const rate = await accountant.rate();
+    // delta = 200k, fee = 20k, final = 1,180,000
+    expect(rate).to.equal(1_180_000);
   });
 });

@@ -38,8 +38,8 @@
       ]
     },
     "/home/vboxuser/.openclaw/workspace/repos/vault-accounting-sim/contracts/Vault.sol": {
-      "lastModificationDate": 1771078646226,
-      "contentHash": "ee75b426412194e1b0719d073d02d530",
+      "lastModificationDate": 1771184336412,
+      "contentHash": "54a38c0c3cb1f84a827df54ecee2251d",
       "sourceName": "contracts/Vault.sol",
       "solcConfig": {
         "version": "0.8.21",
@@ -77,8 +77,8 @@
       ]
     },
     "/home/vboxuser/.openclaw/workspace/repos/vault-accounting-sim/contracts/RateAccountant.sol": {
-      "lastModificationDate": 1771078617944,
-      "contentHash": "3aa952ffb94d5b23848160020900f158",
+      "lastModificationDate": 1771182358516,
+      "contentHash": "3a9cb48806626c0b79f6ad2a465661fc",
       "sourceName": "contracts/RateAccountant.sol",
       "solcConfig": {
         "version": "0.8.21",
@@ -110,6 +110,44 @@
       ],
       "artifacts": [
         "RateAccountant"
+      ]
+    },
+    "/home/vboxuser/.openclaw/workspace/repos/vault-accounting-sim/contracts/DelayedWithdraw.sol": {
+      "lastModificationDate": 1771183978030,
+      "contentHash": "e07a405d6f5e84d30dd1f46a91cc559b",
+      "sourceName": "contracts/DelayedWithdraw.sol",
+      "solcConfig": {
+        "version": "0.8.21",
+        "settings": {
+          "evmVersion": "paris",
+          "optimizer": {
+            "enabled": false,
+            "runs": 200
+          },
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "./Vault.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.21"
+      ],
+      "artifacts": [
+        "DelayedWithdraw"
       ]
     }
   }

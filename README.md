@@ -11,20 +11,23 @@ npm test
 
 ## What’s inside
 - **MockToken**: 6‑decimals ERC‑20‑like asset.
-- **RateAccountant**: Tracks a 1e6‑precision exchange rate with min delay + max change limits.
+- **RateAccountant**: Tracks a 1e6‑precision exchange rate with min delay + max change limits + fees.
 - **Vault**: Issues shares on deposit, burns on withdraw/redeem, uses rate math with rounding.
+- **DelayedWithdraw**: Queues shares for a delayed exit window.
 
 ## Tests included
 - Deposits at base rate
 - Rate increases reduce share minting
 - Withdraw rounds up shares (protects vault)
 - Redeem deterministic conversion
+- Delayed withdraw queue (request + complete)
+- Fees applied on rate increase
 - Invariants:
   - totalSupply equals sum of balances
   - total assets >= sum of redeemable assets
 - Rate update guardrails (no decrease, no oversized jump)
 
 ## Notes / Ideas to extend
-- Add protocol fees (performance + platform)
-- Add delayed withdraw queue + lock periods
-- Add fuzzing via Foundry or Echidna for deeper invariants
+- Add fee recipient accounting (mint fee shares)
+- Add partial withdraw requests + cancellation
+- Add richer fuzzing (multiple users, random rates)
